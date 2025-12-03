@@ -1,0 +1,88 @@
+<script>
+    $(document).ready(function() {
+      if($('#usertype').val() == 'admin'){
+        $('#mytable').DataTable({
+          dom: 'Bfrtip',
+        buttons: [
+          { extend: 'pdf', className: 'btn-primary',exportOptions: {columns: [ 0, 1, 2, 3, 4,6]}, },
+          { extend: 'excel', className: 'btn-primary',exportOptions: {columns: [ 0, 1, 2, 3, 4,6]}, },
+          { extend: 'csv', className: 'btn-primary',exportOptions: {columns: [ 0, 1, 2, 3, 4,6]}, },
+        ]});
+      }else{
+        $('#mytable').DataTable();
+      }
+        if($('#usertype').val() == 'staff')
+        {
+            $('.edit-btn').remove();
+            $('.add-btn').remove();
+        }
+    } );
+</script>
+<table class="table table-bordered" id="mytable">
+  <thead>
+    <tr>
+      <th scope="col">Lead.No.</th>
+      <th scope="col">Name</th>
+      <th scope="col">Email</th>
+      <th scope="col">Contact name</th>
+      <th scope="col">Contact number</th>
+      <th scope="col">QR code</th>
+      <th scope="col">Joining Date</th>
+      <th scope="col">Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <?php 
+    $i=1; 
+    foreach($list as $val) { 
+        ?>
+    <tr>
+      <th scope="row"><?= $val['id']; ?></th>
+      <td><?= $val['name']; ?></td>
+      <td><?= $val['email']; ?></td>
+      <td><?= $val['contact_name']; ?></td>
+      <td><?= $val['contact_mobile']; ?></td>
+      <td>
+        <img src="<?= base_url('assets/uploads/'.$val['qr_file'].''); ?>" alt="qrcode">
+      </td>
+      <td><?= date('d-m-Y',strtotime($val['created']));?></td>
+      <td>
+        <a href="<?= base_url('vendor-detail/'.$val['id'].'') ?>" class="btn btn-primary btn-sm" target="_blank">View</a> 
+        <a href="javascript:void(0)" class="btn btn-info btn-sm" onclick="vendorPlanDetail(<?= $val['id']; ?>)" data-bs-toggle="modal" data-bs-target="#vendorPlanModal">Plan Details</a>
+      </td>
+    </tr>
+    <?php } ?>
+  </tbody>
+</table>
+<script>
+function changeStatus(id,type)
+{
+  if (confirm('Are you sure?') == true) {
+    var table = 'vendor';
+    var column = 'is_disable';
+    $.ajax({
+        url: "<?= base_url('Dashboard/Status'); ?>",
+        method: "POST",
+        data: {
+            id:id,
+            type:type,
+            table:table,
+            column:column,
+            module:'vendor detail'
+        },
+        dataType:'json',
+        success:function(res){
+          if(res.return)
+          {
+            $('#tb').load('<?= base_url('vendor/viewVendor'); ?>');
+            toastr.success(res.msg);
+          }
+          else
+          {
+            toastr.error(res.msg);
+          }
+        }
+    });
+  }
+};
+</script>

@@ -1,0 +1,60 @@
+<?php
+
+
+class Login_model extends CI_Model
+{
+	public function login($email,$pass)
+	{
+		$email = $this->db->escape($email);
+		$select = $this->db->query("SELECT * FROM `users` WHERE email = $email" );
+		$select2 = $this->db->query("SELECT * FROM `users` WHERE email = $email AND is_suspended = '0'" );
+
+		if($select->num_rows() == 0)
+		{
+			return array(1,'Email Not Registered','');
+		}
+		else if($select2->num_rows() == 0)
+		{
+			return array(1,'User is suspended','');
+		}
+		else
+		{
+			$data = $select->result_object();
+			if($data[0]->password === $pass)
+			{
+				return array(0,'Login Successfull...',$data[0]->id,$data[0]->usertype);
+			}
+			else
+			{
+				return array(1,'Password does not Match','');
+			}
+			
+		}
+	}
+	
+		public function pass_change($currentpass,$pass,$cpass)
+	{
+		$currentpass = $this->db->escape($currentpass);
+		$select = $this->db->query("SELECT * FROM `users` WHERE password = md5($currentpass)" );
+        $data = $select->result_object();
+       
+        if($select->num_rows() == 0){
+            
+             return "Current Password is Wrong";
+             
+        }else{
+
+             $password = $data[0]->password;
+                      $data = [
+            'password' => md5($pass),
+        ];
+        $this->db->where('password', $password);
+        $this->db->update('users', $data);
+       return "Change password Successfully...";
+        }
+
+	}
+	
+}
+
+?>

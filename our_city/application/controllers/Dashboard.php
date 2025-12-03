@@ -1,0 +1,47 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Dashboard extends CI_Controller {
+
+	// public function __construct()
+    // {
+    //     parent::__construct();
+
+    //     $this->isLoggedIn();
+    // }
+
+    // public function isLoggedIn(){
+    //     $is_logged_in = $this->session->userdata('logged_in');
+    //     if(!isset($is_logged_in) || $is_logged_in!==TRUE)
+    //     {
+    //         redirect(base_url());
+    //         exit;
+    //     }
+    // }
+	public function header_and_footer($page, $data)
+    {
+        $this->load->view('includes/header',$data);
+		$this->load->view('includes/sidebar',$data);
+        $this->load->view($page);
+        $this->load->view('includes/footer');
+    }
+	public function index()
+    {
+        $data['title'] = 'CRM | Dashboard';
+		$data['total_news'] = $this->model->countData('news',[]);
+// 		$data['total_projects'] = $this->model->countData('projects',[]);
+// 		$data['total_inquiry'] = $this->model->countData('inquiry',[]);
+// 		$data['total_bookings'] = $this->model->countData('bookings',[]);
+//         $data['notifications'] = $this->model->getResultData('notifications',[],'3,0');
+        $page = 'dashboard';
+        $this->header_and_footer($page, $data);
+    }
+	public function logout(){
+		$this->session->unset_userdata(array('logged_in','email','usertype','id'));
+		redirect(base_url());
+	}
+	function multipleDel()
+    {
+		$this->multipleDelete();
+    }
+}
